@@ -1,0 +1,6 @@
+{
+  "appId": "com.kiyeon.jamo7",
+  "appName": "태국어 자모 7지선다",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

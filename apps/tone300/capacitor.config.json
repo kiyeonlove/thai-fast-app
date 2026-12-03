@@ -1,0 +1,6 @@
+{
+  "appId": "com.kiyeon.tone300",
+  "appName": "태국어 성조 300",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
