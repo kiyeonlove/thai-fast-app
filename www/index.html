@@ -756,7 +756,7 @@ function sylGroups(w){
     tree(p.th, p.n, p.ko, c0, p.root); pos += p.n;
   });
   const bh = brs.map(([lv, a, b, ko]) => `<div class="smg${lv > 1 ? " smg2" : ""}" style="grid-row:${lv + 1};grid-column:${a}/${b}">${esc(ko)}</div>`).join("");
-  return `<div class="sgs ${S.recall ? "hide" : ""}" id="parts" style="grid-template-columns:repeat(${Math.max(1, col - 1)},auto)">${cells.join("")}${bh}</div>${RLEG}${w.x ? `<div class="xnote">⚠ ${esc(w.x)}</div>` : ""}`;
+  return `<div class="sgs ${S.recall ? "hide" : ""}" id="parts" style="grid-template-columns:repeat(${Math.max(1, col - 1)},auto)">${cells.join("")}${bh}</div>${w.x ? `<div class="xnote">⚠ ${esc(w.x)}</div>` : ""}`;
 }
 function card(w){
   return `<div class="flash ${S.hidePr ? "hp" : ""} ${view === "play" && spOn() && PL.rv !== PL.i ? "sp" : ""}" id="flash" aria-live="polite">
