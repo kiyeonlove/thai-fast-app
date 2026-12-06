@@ -1,0 +1,31 @@
+name: 새 예문 소리 만들기
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: 준비
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install gTTS==2.5.4
+      - name: 태국어 예문 소리 만들기 (구글 음성)
+        env:
+          THREADS: "6"
+          MAX_MIN: "300"
+        run: python tools/ex23/gen_ex_audio.py
+      - name: 저장하기
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add www/audio/ex
+          git commit -m "새 예문 태국어 소리 (구글 음성)" || echo "nothing"
+          git pull --rebase origin main
+          git push origin HEAD:main
