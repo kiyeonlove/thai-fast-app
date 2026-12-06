@@ -340,7 +340,16 @@ h1{font-size:1.6rem;margin:0}
 .nww{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;padding-top:5px;border-top:1px dashed var(--line);font-size:.85rem;color:var(--muted)}
 .nww b{color:var(--fg);font-size:1rem}
 .nwi .ex b{color:var(--accent)}
+.exs .exi:not(.cur){display:none}
+.exs .exi{min-height:6.4em}
+.etab{display:flex;gap:6px;align-items:center;margin-bottom:2px}
+.etab .el{margin:0 2px 0 0}
+.etab button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-width:2.4em;padding:1px 10px;font-weight:800;font-size:.85rem;color:var(--muted)}
+.etab button.cur{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.cauto{display:block;margin:8px auto 0;border:0;background:transparent;color:var(--muted);font-size:.85rem;font-weight:700}
+.cauto b{color:var(--good)}.cauto.off b{color:var(--muted)}
 @media (orientation:landscape) and (min-width:960px) and (min-height:540px){
+.exs .exi:not(.cur){display:grid}.exs .exi{min-height:0}.etab button{display:none}
 html{font-size:20px}body{font-size:22px}
 #app{max-width:1240px;margin:0 auto;padding:10px 20px 0}
 #app:has(> .flash){display:grid;grid-template-columns:1fr 330px;column-gap:16px}
@@ -554,16 +563,20 @@ function loadSc(c){ if (c < 0 || c >= EX_CHUNKS) return Promise.resolve(); retur
   delete SCL[c]; })(); }
 function scRefresh(){ return; const b = typeof app !== "undefined" && app.querySelector("#exs"); if (!b || !b.innerHTML || b.querySelector(".eimg")) return;
   const im = scImg(b.dataset.th); if (!im) return; b.querySelector(".el")?.insertAdjacentHTML("afterend", im); if (typeof fitTh === "function") fitTh(); }
+let EXC = {th: "", n: 0};
 const exList = th => { const e = EX[th]; return !e ? [] : Array.isArray(e) ? e : [e]; };
 function exBlock(th){
   const L = exList(th); if (!L.length) return `<div class="exs" id="exs" data-th="${esc(th)}"></div>`;
+  const c = EXC.th === th && EXC.n < L.length ? EXC.n : 0;
   const one = (e, k) => { const pr = e.T.filter(t => t[1].length).map(t => { const s = t[1].map((x, i) => x + mark(t[2][i])).join(""); return t[3] ? `<b class="tk">${s}</b>` : `<span class="tk">${s}</span>`; }).join(" ");
-    return `<div class="exi" data-n="${k}"><div class="exn">${k + 1}</div><div class="exc"><div class="ex th" data-exa="${k}">${e.h}</div><div class="ep">${pr}</div>
+    return `<div class="exi ${k === c ? "cur" : ""}" data-n="${k}"><div class="exn">${k + 1}</div><div class="exc"><div class="ex th" data-exa="${k}">${e.h}</div><div class="ep">${pr}</div>
       <div class="ek ${S.recall ? "hide" : ""}">${esc(e.k)}</div></div><div class="exbt"><button data-exa="${k}" aria-label="${k + 1}번 예문 태국어 듣기">🔊<small>태</small></button><button data-exb="${k}" aria-label="${k + 1}번 예문 한국어 듣기">🔊<small>한</small></button></div></div>`; };
-  return `<div class="exs" id="exs" data-th="${esc(th)}"><span class="el">예문 ${L.length}개</span>${L.map(one).join("")}</div>`;
+  return `<div class="exs" id="exs" data-th="${esc(th)}"><div class="etab"><span class="el">예문 ${L.length}개</span>${L.length > 1 ? L.map((_, k) => `<button data-exn="${k}" class="${k === c ? "cur" : ""}" aria-label="${k + 1}번 예문 보기">${k + 1}</button>`).join("") : ""}</div>${L.map(one).join("")}</div>`;
 }
 /* 지금 읽는 예문 표시 + 휴대폰에서는 그쪽으로 화면 옮기기 (n = -1 이면 단어 쪽, 맨 위로) */
 function exFocus(n, part){
+  const box = app.querySelector("#exs");
+  if (n >= 0 && box) { EXC = {th: box.dataset.th, n}; box.querySelectorAll(".exi").forEach(x => x.classList.toggle("cur", +x.dataset.n === n)); box.querySelectorAll("[data-exn]").forEach(x => x.classList.toggle("cur", +x.dataset.exn === n)); }
   app.querySelectorAll(".exi").forEach(x => { const on = +x.dataset.n === n; x.classList.toggle("on", on); x.classList.toggle("ko", on && part === "ko"); });
   if (part === "ko") app.querySelector(`.exi[data-n="${n}"] .ek`)?.classList.remove("hide");
   const el = n < 0 ? app.querySelector("#flash") : app.querySelector(`.exi[data-n="${n}"]`); if (!el) return;
@@ -696,7 +709,7 @@ function startPlay(list, label, key, knownMode){
   preloadEx(list);
   const at = key && S.pos[key] ? Math.min(S.pos[key], list.length - 1) : 0;
   if (key && !at) label += " · " + applyPass(key).n; else if (key) label += " · " + passOf(key).n;
-  PL = {list, label, key, i: at, playing: !knownMode && !at, token: 0, knownMode: !!knownMode, pair: NEXT_PAIR, speak: NEXT_SPEAK, rv: -1}; NEXT_PAIR = 0; NEXT_SPEAK = undefined;
+  PL = {list, label, key, i: at, playing: !knownMode, token: 0, knownMode: !!knownMode, pair: NEXT_PAIR, speak: NEXT_SPEAK, rv: -1}; NEXT_PAIR = 0; NEXT_SPEAK = undefined;
   view = "play"; pushView(); render(); loop();
 }
 const BYTH = new Map(WORDS.map(w => [w.th, w]));
@@ -854,7 +867,8 @@ function renderPlay(){
 }
 function exWire(w){
   const one = f => () => { if (PL && PL.playing) { PL.playing = false; stop(true); const y = scrollY; renderPlay(); scrollTo(0, y); } else { stopAudio(); try { speechSynthesis.cancel(); } catch(e) {} } f(w.th, 1); };
-  app.onclick = e => { const t = e.target.closest("[data-exa], [data-exb]"); if (!t) return; e.stopPropagation();
+  app.onclick = e => { const tb = e.target.closest("[data-exn]"); if (tb) { e.stopPropagation(); exFocus(+tb.dataset.exn); return; }
+    const t = e.target.closest("[data-exa], [data-exb]"); if (!t) return; e.stopPropagation();
     if (t.dataset.exb != null) { const n = +t.dataset.exb; exFocus(n, "ko"); one((th, sp) => playExKo(th, sp, n))(); } else { const n = +t.dataset.exa; exFocus(n, "th"); one((th, sp) => playExTh(th, sp, n))(); } };
 }
 function fitFlash(){ const f = app.querySelector("#flash"), c = app.querySelector(".ctrl"); if (!f || !c || view !== "play") return; f.classList.remove("fit1", "fit2", "fit3"); return;
@@ -1295,10 +1309,12 @@ function courseBox(){
     <div class="cbar"><span style="width:${n / L.length * 100}%"></span></div>
     ${L.map(x => `<button class="cst ${x.done ? "done" : x === nx ? "now" : ""}" data-cs="${x.k}"><span class="ci">${x.done ? "✓" : x === nx ? "▶" : "○"}</span><span>${x.no} ${x.l}</span><small>${x.real ? "끝" : x.sub}</small></button>`).join("")}
     ${nx ? `<button class="btn" id="cgo">${n ? "이어서 하기" : "코스 시작"}</button>` : `<p class="cfin">🎉 오늘의 코스를 다 했어요!</p>`}
+    <button class="cauto ${S.autoStart === false ? "off" : ""}" id="cauto">앱을 열면 코스 자동 시작: <b>${S.autoStart === false ? "꺼짐" : "켜짐"}</b></button>
   </div>`;
 }
 function bindCourse(){
   app.querySelector("#cgo")?.addEventListener("click", courseGo);
+  app.querySelector("#cauto").onclick = () => { S.autoStart = S.autoStart === false; save(); render(); };
   app.querySelectorAll("[data-cs]").forEach(b => b.onclick = () => startStep(b.dataset.cs));
   app.querySelector("#setonly").onclick = () => { COURSE = false; const ns = nextSet(), d = curDay(), s = ns ? ns.s : setStat(d, 1); startPlay(s.ws, `${ns ? ns.d : d}일째 ${ns ? ns.k : 1}세트`, s.key); };
 }
@@ -1567,4 +1583,6 @@ function goHome(){
 function leave(){ try { if (history.state && history.state.tf) { history.back(); return; } } catch(e) {} goHome(); }
 window.addEventListener("popstate", () => { if (view !== "home") goHome(); });
 render(); connect();
+/* 앱을 열면 오늘의 코스를 바로 이어서 시작 (홈의 단추로 끌 수 있어요) */
+if (S.autoStart !== false && cNext()) setTimeout(() => { if (view === "home") courseGo(); }, 900);
 </script>
