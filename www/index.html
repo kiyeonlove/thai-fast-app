@@ -1265,8 +1265,8 @@ function tNext(){
 }
 
 
-/* ---------- 오늘의 코스 (복습 → 새 세트 → 예문 귀 → 글자 성조 → 말하기 → 뉴스) ---------- */
-const CSTEPS = [["q", "복습 퀴즈"], ["set", "새 단어 세트"], ["ex", "예문 귀"], ["rd", "글자 성조"], ["sp", "말하기"], ["nw", "오늘의 태국 뉴스"]];
+/* ---------- 오늘의 코스 (복습 → 뉴스 → 새 세트 → 예문 귀 → 글자 성조 → 말하기) ---------- */
+const CSTEPS = [["q", "복습 퀴즈"], ["nw", "오늘의 태국 뉴스"], ["set", "새 단어 세트"], ["ex", "예문 귀"], ["rd", "글자 성조"], ["sp", "말하기"]];
 const CNO = "①②③④⑤⑥";
 let COURSE = false, CGO = false;
 function cday(){ const d = dkey(); if (!S.course || S.course.d !== d) S.course = {d, done: {}}; return S.course; }
