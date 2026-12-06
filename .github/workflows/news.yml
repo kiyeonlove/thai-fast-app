@@ -1,0 +1,34 @@
+name: 오늘의 태국 뉴스 만들기
+
+on:
+  push:
+    branches: [main]
+    paths: ['news/src/**', 'tools/news/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news
+  cancel-in-progress: false
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: 준비
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install pythainlp==5.4.0 gTTS==2.5.4
+      - name: 발음·소리 붙이기
+        run: python tools/news/build.py
+      - name: 저장하기
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add news
+          git commit -m "오늘의 태국 뉴스 (발음·소리)" || exit 0
+          for n in 1 2 3 4 5 6; do git pull --rebase -q origin main && git push origin HEAD:main && break; sleep $((RANDOM % 15 + 5)); done

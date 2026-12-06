@@ -312,6 +312,34 @@ h1{font-size:1.6rem;margin:0}
 .exbt button{border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:1px 4px;font-size:.8rem;display:flex;gap:2px;align-items:center}
 .exbt small{font-size:.7rem;font-weight:700;color:var(--muted)}
 .flash.hp .exi .ep{visibility:hidden}
+
+.cpill{display:flex;justify-content:flex-end;margin:0 0 6px}
+.cpill button{border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.92rem}
+.course{background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.course .ct{display:flex;align-items:baseline;font-weight:800;font-size:1.05rem}.course .ct small{margin-left:auto;font-weight:600;color:var(--muted);font-size:.82rem}
+.cbar{height:6px;border-radius:3px;background:var(--line);margin:8px 0 4px}.cbar span{display:block;height:100%;border-radius:3px;background:var(--good)}
+.cst{display:flex;align-items:center;gap:8px;width:100%;padding:8px 2px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--fg);font-size:.98rem;text-align:left}
+.cst:first-of-type{border-top:0}
+.cst .ci{width:1.4em;text-align:center;font-weight:800;color:var(--muted)}
+.cst small{margin-left:auto;color:var(--muted);font-size:.82rem;font-weight:600;text-align:right}
+.cst.done{color:var(--muted)}.cst.done .ci{color:var(--good)}
+.cst.now{font-weight:800}.cst.now .ci{color:var(--accent)}.cst.now small{color:var(--accent)}
+.course .btn{margin-top:8px;padding:11px;font-size:1.02rem}
+.cfin{color:var(--good);font-weight:800;text-align:center;margin:8px 0 4px}
+.quiz.one{grid-template-columns:1fr}
+.quiz.one button{font-size:1.05rem;min-height:0;padding:12px 12px;text-align:left;font-weight:700}
+.quiz.one button .qn{display:inline-block;margin-right:8px}
+.qcard .exq{font-family:var(--f-th);font-weight:800;font-size:1.45rem;line-height:1.45}.qcard .exq b{color:var(--accent)}
+.qcard .exp{font-size:.9rem;color:var(--muted);line-height:1.5}
+.rsyl{font-family:var(--f-th);font-weight:800;font-size:4.2rem;line-height:1.3}
+.rexp{margin-top:6px;background:var(--bg);border-radius:12px;padding:8px 12px;font-size:1rem;line-height:1.55}
+.rexp .rr{display:inline-block;border-radius:6px;padding:0 7px;margin-right:6px;font-weight:700;font-size:.9rem;border:1.5px solid var(--line)}
+.rexp .rr.rgR,.rexp .rr.rgP,.rexp .rr.rgB{color:#fff;border-color:transparent}.rexp .rr.rgG{color:#15803d}.rexp .rr.rgV{color:#7c3aed}
+.nwbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 4px}
+.nwi .ek{margin-top:2px}
+.nww{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;padding-top:5px;border-top:1px dashed var(--line);font-size:.85rem;color:var(--muted)}
+.nww b{color:var(--fg);font-size:1rem}
+.nwi .ex b{color:var(--accent)}
 @media (orientation:landscape) and (min-width:960px) and (min-height:540px){
 html{font-size:20px}body{font-size:22px}
 #app{max-width:1240px;margin:0 auto;padding:10px 20px 0}
@@ -550,7 +578,7 @@ let view = "home", PL = null;
 /* 다른 화면으로 넘어가면 항상 맨 위부터 보여요 */
 let LASTV = null;
 try { history.scrollRestoration = "manual"; } catch(e) {}
-function render(){ if (view === "home") renderHome(); else if (view === "play") renderPlay(); else if (view === "sort") renderSort(); else if (view === "quiz") renderQuiz(); else if (view === "tone") renderTone();
+function render(){ if (view === "home") renderHome(); else if (view === "play") renderPlay(); else if (view === "sort") renderSort(); else if (view === "quiz") renderQuiz(); else if (view === "tone") renderTone(); else if (view === "exq") renderExq(); else if (view === "rd") renderRd(); else if (view === "news") renderNews();
  }
 function vtop(){ if (view !== LASTV) { LASTV = view; window.scrollTo(0, 0); } }
 
@@ -625,6 +653,7 @@ function renderHome(){
       <span class="chp">외울 단어 <b>${LIST.length.toLocaleString()}</b></span><span class="chp">본 단어 <b>${totalUniq.toLocaleString()}</b></span><span class="chp">누적 <b>${totalViews.toLocaleString()}</b></span><span class="chp">⭐ <b>${stars.length}</b></span>
       ${aOk ? `<button class="chp ok" id="vtest">🔊 발음 ${aN.toLocaleString()} · 시험</button>` : ""}
     </div>
+    ${courseBox()}
     ${learnBox()}
     ${aOk ? "" : voiceBox()}
     <div class="kb"><div class="kt">✅ 뺀 단어 <b>${knownN.toLocaleString()}</b><br><small>남은 고르기 ${unchecked.toLocaleString()}</small></div>
@@ -635,7 +664,6 @@ function renderHome(){
         <span class="tn2"><b>${st.uniq}</b> / ${st.ws.length} ${before ? `<span class="pill wp">미리 보기</span>` : st.done ? `<span class="pill okp">완료 ✓</span>` : `<span class="pill ngp">진행 중</span>`}</span></div>
       ${backlog.length ? `<div class="m">⚠️ 못 끝낸 날: ${backlog.map(d => d + "일째").join(", ")}</div>` : ""}
       <div class="sets">${st.sets.map((s, i) => setCard(cur, s, i + 1)).join("")}</div>
-      <button class="hb alt wide" id="stars" ${stars.length ? "" : "disabled"}>⭐ 헷갈린 단어 (${stars.length})</button>
     </div>
     ${rangeBox(cur)}
     <h2 class="h2">진도표 <small>날짜를 누르면 세트가 보여요</small></h2>
@@ -653,13 +681,12 @@ function renderHome(){
     <p class="note">기록 저장: ${storeLabel}</p></div>`;
   app.querySelector("#vtest")?.addEventListener("click", () => playTh(AUDIO ? "สวัสดี" in AUDIO ? "สวัสดี" : WORDS[0].th : "สวัสดีครับ", 1));
   app.querySelector("#sort").onclick = startSort;
-  bindRange(); bindLearn();
+  bindRange(); bindLearn(); bindCourse();
   app.querySelectorAll("[data-day]").forEach(b => b.onclick = () => { const d = +b.dataset.day; selDay = selDay === d ? null : d; const y = window.scrollY; renderHome(); window.scrollTo(0, y); });
   app.querySelector("#knownlist").onclick = () => startPlay(WORDS.filter(w => S.known[wid(w)]), "✅ 뺀 단어", null, true);
-  app.querySelector("#stars").onclick = () => startPlay(stars, "⭐ 헷갈린 단어", null);
   app.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
     const [d, k] = b.dataset.set.split("-").map(Number), s = setStat(d, k);
-    startPlay(s.ws, `${d}일째 ${k}세트`, s.key);
+    COURSE = false; startPlay(s.ws, `${d}일째 ${k}세트`, s.key);
   });
 }
 
@@ -924,6 +951,7 @@ function finish(){
   const d = document.createElement("div"); d.className = "dim";
   d.innerHTML = `<div class="dlg"><p>🎉 ${PL.list.length}개를 다 봤어요!</p><div class="btns"><button class="btn" id="again">${PL.key && (S.rounds[PL.key] || 0) < 3 ? "다음: " + passOf(PL.key).n : "처음부터 한 번 더"}</button><button class="btn alt" id="out">진도표로</button></div></div>`;
   document.body.append(d);
+  courseHook(d, PL.speak ? "sp" : PL.key ? "set" : null);
   d.querySelector("#again").onclick = () => { d.remove(); if (PL.key) { const p = applyPass(PL.key); PL.label = PL.label.replace(/ · [①②③].*$/, "") + " · " + p.n; } PL.i = 0; PL.playing = true; loop(); };
   d.querySelector("#out").onclick = () => { d.remove(); leave(); };
 }
@@ -1107,8 +1135,9 @@ function qFinish(){
   d.innerHTML = `<div class="dlg"><p>🎉 ${QZ.n}문제 중 <b>${QZ.ok}</b>개 맞았어요!</p><p class="m" style="font-size:1rem">틀린 단어는 ⭐에 넣고 10분 뒤에 다시 물어봐요.<br>남은 복습 ${due}개 · 오늘 새로 ${nw}개</p>
     <div class="btns"><button class="btn" id="qagain">${due + nw ? "▶ 한 판 더 (20문제)" : "▶ 자유 연습 20문제"}</button><button class="btn alt" id="qspk">🗣 방금 단어로 말하기 연습</button><button class="btn alt" id="qout">홈으로</button></div></div>`;
   document.body.append(d);
+  courseHook(d, "q");
   const words = [...new Set(QZ.q.map(x => x.w))];
-  d.querySelector("#qagain").onclick = () => { d.remove(); const free = !(due + nw); history.back(); setTimeout(() => startQuiz(free), 60); };
+  d.querySelector("#qagain").onclick = () => { d.remove(); COURSE = false; const free = !(due + nw); history.back(); setTimeout(() => startQuiz(free), 60); };
   d.querySelector("#qspk").onclick = () => { d.remove(); history.back(); setTimeout(() => { NEXT_SPEAK = true; startPlay(giList(words), `🗣 말하기 연습 · ${words.length}단어`, null); }, 60); };
   d.querySelector("#qout").onclick = () => { d.remove(); leave(); };
 }
@@ -1221,23 +1250,246 @@ function tNext(){
   renderTone();
 }
 
+
+/* ---------- 오늘의 코스 (복습 → 새 세트 → 예문 귀 → 글자 성조 → 말하기 → 뉴스) ---------- */
+const CSTEPS = [["q", "복습 퀴즈"], ["set", "새 단어 세트"], ["ex", "예문 귀"], ["rd", "글자 성조"], ["sp", "말하기"], ["nw", "오늘의 태국 뉴스"]];
+const CNO = "①②③④⑤⑥";
+let COURSE = false, CGO = false;
+function cday(){ const d = dkey(); if (!S.course || S.course.d !== d) S.course = {d, done: {}}; return S.course; }
+function cDone(k){ const c = cday(); if (!c.done[k]) { c.done[k] = 1; save(); } }
+function curDay(){ return Math.min(Math.max(dayIdx(dkey()), 1), DAYS); }
+function nextSet(){ const d = curDay(); for (let k = 1; k <= SETS; k++) { const s = setStat(d, k); if (s.ws.length && s.rounds < 3) return {d, k, s}; } return null; }
+function qCount(){ return Math.min(20, srsDue().length + Math.min(newLeft(), srsNew().length)); }
+function cInfo(){
+  const c = cday(), ns = nextSet(), qn = qCount();
+  return CSTEPS.map(([k, l], i) => {
+    let sub, skip = false;
+    if (k === "q") { sub = qn ? `${qn}문제` : "오늘 복습 없음"; skip = !qn; }
+    else if (k === "set") { sub = ns ? `${ns.d}일째 ${ns.k}세트 · ${passOf(ns.s.key).s}` : "오늘 세트 끝"; skip = !ns; }
+    else if (k === "ex") sub = "10문제"; else if (k === "rd") sub = "20문제"; else if (k === "sp") sub = "20개";
+    else sub = NEWS.cur && NEWS.cur.d === dkey() ? `${NEWS.cur.items.length}문장` : "5문장";
+    return {k, l, no: CNO[i], sub, done: !!c.done[k] || skip, real: !!c.done[k]};
+  });
+}
+function cNext(){ return cInfo().find(x => !x.done) || null; }
+function startStep(k){
+  COURSE = true;
+  if (k === "q") startQuiz(!(srsDue().length + Math.min(newLeft(), srsNew().length)));
+  else if (k === "set") { const ns = nextSet(); if (ns) startPlay(ns.s.ws, `${ns.d}일째 ${ns.k}세트`, ns.s.key); else { cDone("set"); courseGo(); } }
+  else if (k === "ex") startExq(); else if (k === "rd") startRd(); else if (k === "sp") startSpeak(); else startNews();
+}
+function courseGo(){ const nx = cNext(); if (nx) startStep(nx.k); else { COURSE = false; render(); } }
+/* 끝났을 때 뜨는 창에 "다음 단계" 단추를 붙여요 */
+function courseHook(d, step){
+  if (step) cDone(step); if (!COURSE) return;
+  const b = d.querySelector(".btns"); if (!b) return; const nx = cNext();
+  if (!nx) { b.insertAdjacentHTML("beforebegin", `<p class="cfin">🎉 오늘의 코스를 다 했어요!</p>`); return; }
+  b.querySelectorAll(".btn").forEach(x => x.classList.add("alt"));
+  b.insertAdjacentHTML("afterbegin", `<button class="btn" id="cnext">다음 단계: ${nx.no} ${nx.l} ▶</button>`);
+  d.querySelector("#cnext").onclick = () => { d.remove(); CGO = true; leave(); };
+}
+function courseBox(){
+  const L = cInfo(), n = L.filter(x => x.done).length, nx = L.find(x => !x.done);
+  return `<div class="cpill"><button id="setonly">🎧 새 단어 세트만 듣기</button></div>
+  <div class="course"><div class="ct">오늘의 코스<small>${n} / ${L.length}</small></div>
+    <div class="cbar"><span style="width:${n / L.length * 100}%"></span></div>
+    ${L.map(x => `<button class="cst ${x.done ? "done" : x === nx ? "now" : ""}" data-cs="${x.k}"><span class="ci">${x.done ? "✓" : x === nx ? "▶" : "○"}</span><span>${x.no} ${x.l}</span><small>${x.real ? "끝" : x.sub}</small></button>`).join("")}
+    ${nx ? `<button class="btn" id="cgo">${n ? "이어서 하기" : "코스 시작"}</button>` : `<p class="cfin">🎉 오늘의 코스를 다 했어요!</p>`}
+  </div>`;
+}
+function bindCourse(){
+  app.querySelector("#cgo")?.addEventListener("click", courseGo);
+  app.querySelectorAll("[data-cs]").forEach(b => b.onclick = () => startStep(b.dataset.cs));
+  app.querySelector("#setonly").onclick = () => { COURSE = false; const ns = nextSet(), d = curDay(), s = ns ? ns.s : setStat(d, 1); startPlay(s.ws, `${ns ? ns.d : d}일째 ${ns ? ns.k : 1}세트`, s.key); };
+}
+function endDlg(msg, again, step){
+  const d = document.createElement("div"); d.className = "dim";
+  d.innerHTML = `<div class="dlg"><p>${msg}</p><div class="btns">${again ? `<button class="btn" id="dagain">${again[0]}</button>` : ""}<button class="btn alt" id="dout">홈으로</button></div></div>`;
+  document.body.append(d);
+  d.querySelector("#dagain")?.addEventListener("click", () => { d.remove(); COURSE = false; history.back(); setTimeout(again[1], 60); });
+  d.querySelector("#dout").onclick = () => { d.remove(); leave(); };
+  courseHook(d, step);
+}
+
+/* ---------- 예문 귀: 태국어 예문 소리만 듣고 뜻 고르기 ---------- */
+let EQ = null;
+async function startExq(){
+  let ws = LIST.filter(w => S.seen[wid(w)]).sort((a, b) => (S.seen[wid(b)] > S.seen[wid(a)] ? 1 : -1)).slice(0, 80);
+  if (ws.length < 10) ws = ws.concat(dayWords(curDay()).filter(w => !ws.includes(w))).slice(0, 80);
+  ws = ws.sort(() => Math.random() - .5).slice(0, 14);
+  EQ = {q: [], i: 0, ok: 0, ans: null, tok: 0, played: -1, loading: true};
+  view = "exq"; pushView(); renderExq();
+  await Promise.race([Promise.all([...new Set(ws.map(w => exChunk(w.th)))].map(loadExChunk)), wait(12000)]);
+  if (!EQ || view !== "exq") return;
+  const pool = Object.values(EX).flatMap(v => Array.isArray(v) ? v : [v]).filter(e => e && e.k);
+  EQ.q = ws.filter(w => exList(w.th).length).slice(0, 10).map(w => {
+    const L = exList(w.th), n = Math.floor(Math.random() * L.length), e = L[n], ch = [e.k], used = new Set([e.k]);
+    for (let g = 0; ch.length < 4 && g < 300; g++) { const x = pool[Math.floor(Math.random() * pool.length)]; if (x && !used.has(x.k) && !L.some(y => y.k === x.k)) { used.add(x.k); ch.push(x.k); } }
+    return {w, n, e, ch: ch.sort(() => Math.random() - .5)};
+  });
+  EQ.loading = false; renderExq();
+}
+const exPr = e => e.T.filter(t => t[1].length).map(t => { const s = t[1].map((x, i) => x + mark(t[2][i])).join(""); return t[3] ? `<b class="tk">${s}</b>` : `<span class="tk">${s}</span>`; }).join(" ");
+function renderExq(){
+  vtop();
+  const top = n => `<div class="ptop"><button class="back" id="home">‹ 🏠 홈</button><span>👂 예문 귀</span><span class="pnum">${n}</span></div>`;
+  if (EQ.loading || !EQ.q.length) { app.innerHTML = top("") + `<div class="qcard"><div class="hint">${EQ.loading ? "예문을 불러오는 중…" : "예문을 불러오지 못했어요. 잠시 뒤 다시 해 보세요."}</div></div>`; app.querySelector("#home").onclick = leave; return; }
+  const it = EQ.q[EQ.i], A = EQ.ans, e = it.e, sp = S.eqSp || 1;
+  app.innerHTML = top(`${EQ.i + 1} / ${EQ.q.length} · ✅${EQ.ok}`) + `
+    <div class="pbar"><span style="width:${EQ.i / EQ.q.length * 100}%"></span></div>
+    <div class="qcard ${A ? (A.ok ? "isok" : "isng") : ""}"><div class="qk">글자 없이 소리만 듣고 뜻 고르기</div>
+      <button class="bigplay" id="eplay" aria-label="다시 듣기">🔊</button>
+      ${A ? `<div class="qv ${A.ok ? "ok" : "ng"}">${A.ok ? "✅ 맞았어요" : "❌ 정답은 초록색이에요"}</div><div class="exq">${e.h}</div><div class="exp">${exPr(e)}</div><div class="hint">낱말: <b class="th">${esc(it.w.th)}</b> ${krMarks(it.w)} · ${esc(it.w.ko)}</div>` : `<div class="hint">눌러서 다시 듣기</div>`}
+    </div>
+    <div class="quiz one">${it.ch.map((k, i) => `<button data-q="${i}" class="${A ? (k === e.k ? "right" : (A.pick === i ? "wrong" : "")) : ""}"><span class="qn">${i + 1}</span>${esc(k)}</button>`).join("")}</div>
+    ${A ? `<button class="btn" id="enext" style="margin-top:12px">다음 ▶</button>` : `<button class="skip" id="eno">❓ 모르겠어요</button>`}
+    <div class="opts"><div class="optrow"><span class="lb">속도</span>${[[1, "보통"], [0.75, "천천히"]].map(([v, l]) => `<button class="chip" data-es="${v}" aria-pressed="${sp === v}">${l}</button>`).join("")}</div></div>
+    <p class="note">태국어 예문을 귀로 바로 알아듣는 연습이에요. 틀린 문장의 낱말은 ⭐ 헷갈린 단어에 들어가요.</p>`;
+  app.querySelector("#home").onclick = leave;
+  app.querySelector("#eplay").onclick = () => playExTh(it.w.th, sp, it.n);
+  const ans = i => { if (EQ.ans) return; const ok = i >= 0 && it.ch[i] === e.k; EQ.ans = {ok, pick: i}; if (ok) EQ.ok++; else S.stars[wid(it.w)] = 1; logAct(); save(); renderExq();
+    const my = ++EQ.tok; playExTh(it.w.th, sp, it.n).then(() => { if (ok && EQ && EQ.tok === my && view === "exq") setTimeout(() => { if (EQ && EQ.tok === my && view === "exq") eNext(); }, 1200); }); };
+  app.querySelectorAll("[data-q]").forEach(b => b.onclick = () => ans(+b.dataset.q));
+  app.querySelector("#eno")?.addEventListener("click", () => ans(-1));
+  app.querySelector("#enext")?.addEventListener("click", eNext);
+  app.querySelectorAll("[data-es]").forEach(b => b.onclick = () => { S.eqSp = +b.dataset.es; save(); renderExq(); });
+  if (!A && EQ.played !== EQ.i) { EQ.played = EQ.i; playExTh(it.w.th, sp, it.n); }
+}
+function eNext(){
+  stopAudio(); EQ.tok++; EQ.i++; EQ.ans = null;
+  if (EQ.i >= EQ.q.length) { EQ.i = EQ.q.length - 1; endDlg(`👂 ${EQ.q.length}문제 중 <b>${EQ.ok}</b>개 맞았어요!`, ["▶ 10문제 더", startExq], "ex"); return; }
+  renderExq();
+}
+
+/* ---------- 글자 성조: 발음을 가리고 태국 글자만 보고 성조 고르기 ---------- */
+let RD = null, RDP = null;
+const CLSN = {"중": "중자음", "고": "고자음", "저": "저자음"}, SYM = {"엑": "่", "토": "้", "뜨리": "๊", "짯": "๋"};
+function ruleText(r, t){
+  const m = r.match(/^(중|고|저)(?:\((.)\))?\+(.+)$/); if (!m) return "";
+  let a = CLSN[m[1]]; if (m[2] === "ห") a = "앞에 ห가 붙어 고자음"; else if (m[2] === "อ") a = "앞에 อ가 붙어 중자음";
+  const h = m[3], b = SYM[h] ? `성조 기호 ${h}(◌${SYM[h]})` : h === "생" ? "끄는 소리(생음)" : h === "사" ? "끊는 소리(사음)" : `끊는 소리 · ${h.includes("짧") ? "짧은" : "긴"} 모음`;
+  return `${a} + ${b} → <b>${TN[t]}</b>`;
+}
+function rdPool(){
+  if (RDP) return RDP; const m = new Map();
+  for (const w of WORDS) { if (!w.s || w.s.length !== w.t.length || w.kr.length !== w.t.length) continue;
+    w.s.forEach((sy, i) => { if (m.has(sy) || !/^[ก-๛]+$/.test(sy)) return; const r = TRULE(sy); if (r && String(r.tone) === String(w.t[i])) m.set(sy, {sy, t: String(w.t[i]), kr: w.kr[i], r: r.r, w}); }); }
+  return RDP = [...m.values()];
+}
+function startRd(){
+  const pool = rdPool(), seen = new Set(LIST.filter(w => S.seen[wid(w)]).map(w => w.th));
+  let pref = pool.filter(x => seen.has(x.w.th)); if (pref.length < 80) pref = pool;
+  const st = S.rd || {}, acc = t => { const x = st[t]; return x && x[1] ? x[0] / x[1] : 0.5; };
+  const want = {}; let tot = 0; for (const t of "01234") { want[t] = 2 + Math.round((1 - acc(t)) * 4); tot += want[t]; }
+  const out = []; for (const t of "01234") out.push(...pref.filter(x => x.t === t).sort(() => Math.random() - .5).slice(0, Math.max(1, Math.round(want[t] * 20 / tot))));
+  RD = {q: out.sort(() => Math.random() - .5).slice(0, 20), i: 0, ok: 0, ans: null, tok: 0};
+  view = "rd"; pushView(); renderRd();
+}
+function renderRd(){
+  vtop();
+  const it = RD.q[RD.i]; if (!it) return; const A = RD.ans, st = S.rd || {};
+  app.innerHTML = `
+    <div class="ptop"><button class="back" id="home">‹ 🏠 홈</button><span>🔤 글자 성조</span><span class="pnum">${RD.i + 1} / ${RD.q.length} · ✅${RD.ok}</span></div>
+    <div class="pbar"><span style="width:${RD.i / RD.q.length * 100}%"></span></div>
+    <div class="qcard ${A ? (A.ok ? "isok" : "isng") : ""}"><div class="qk">발음을 가렸어요 — 글자만 보고 성조 고르기</div>
+      <div class="rsyl">${esc(it.sy)}</div>
+      ${A ? `<div class="qv ${A.ok ? "ok" : "ng"}">${A.ok ? "✅ 맞았어요" : `❌ ${TN[it.t]}이에요`}</div><div class="fkr">${esc(it.kr)}${mark(it.t)}</div>
+        <div class="rexp"><span class="rr ${ruleCls(it.r)}">${esc(it.r)}</span>${ruleText(it.r, it.t)}</div>
+        <div class="hint">들어 있는 낱말: <b class="th">${esc(it.w.th)}</b> ${krMarks(it.w)} · ${esc(it.w.ko)}</div>` : `<div class="hint">① 자음 종류(중·고·저) ② 성조 기호 ③ 끄는 소리·끊는 소리 순서로 생각해 보세요</div>`}
+    </div>
+    <div class="tones">${"01234".split("").map(x => `<button data-t="${x}" class="${A ? (x === it.t ? "right" : x === A.t ? "wrong" : "") : ""}">${bigMark(x)}<b>${TN[x]}</b><small>${TDESC[x]}</small></button>`).join("")}</div>
+    ${A ? `<button class="btn" id="rnext" style="margin-top:12px">다음 ▶</button>` : ""}
+    <p class="note">지금까지 정답률 · ${"01234".split("").map(x => { const a = st[x]; return `${TN[x]} ${a && a[1] ? Math.round(a[0] / a[1] * 100) + "%" : "-"}`; }).join(" · ")}<br>벽에 붙인 자음·모음표를 실제로 읽는 힘으로 바꾸는 연습이에요.</p>`;
+  app.querySelector("#home").onclick = leave;
+  app.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
+    if (RD.ans) return; const x = b.dataset.t, ok = x === it.t; RD.ans = {ok, t: x};
+    S.rd ||= {}; const a = S.rd[it.t] ||= [0, 0]; a[1]++; if (ok) { a[0]++; RD.ok++; } logAct(); save();
+    renderRd(); const my = ++RD.tok;
+    playTh(it.w.th, 1).then(() => { if (ok && RD && RD.tok === my && view === "rd") setTimeout(() => { if (RD && RD.tok === my && view === "rd") rNext(); }, 1500); });
+  });
+  app.querySelector("#rnext")?.addEventListener("click", rNext);
+}
+function rNext(){
+  stopAudio(); RD.tok++; RD.i++; RD.ans = null;
+  if (RD.i >= RD.q.length) { RD.i = RD.q.length - 1; endDlg(`🔤 ${RD.q.length}문제 중 <b>${RD.ok}</b>개 맞았어요!`, ["▶ 20문제 더", startRd], "rd"); return; }
+  renderRd();
+}
+
+/* ---------- 오늘의 태국 뉴스 (매일 아침 GitHub에 올라오는 쉬운 5문장) ---------- */
+const NEWS_URL = "https://raw.githubusercontent.com/kiyeonlove/thai-fast-app/main/news/";
+const NEWS = {idx: null, cur: null, err: "", tok: 0, playing: false, loading: false};
+try { const c = JSON.parse(localStorage.getItem("thai-news") || "null"); if (c && c.items) NEWS.cur = c; } catch(e) {}
+async function newsGet(f){ const r = await fetch(NEWS_URL + f + "?t=" + Date.now(), {cache: "no-store"}); if (!r.ok) throw r.status; return r.json(); }
+async function startNews(d){
+  if (view !== "news") { view = "news"; pushView(); }
+  NEWS.err = ""; NEWS.loading = true; newsStop(); renderNews();
+  try { NEWS.idx = await newsGet("index.json"); const want = d || (NEWS.idx.days[0] && NEWS.idx.days[0].d);
+    if (want && (!NEWS.cur || NEWS.cur.d !== want)) { const j = await newsGet(want + ".json"); NEWS.cur = j; if (!d || d === NEWS.idx.days[0].d) try { localStorage.setItem("thai-news", JSON.stringify(j)); } catch(e) {} } }
+  catch(e) { NEWS.err = NEWS.cur ? "인터넷이 안 돼서 저장해 둔 뉴스를 보여 드려요." : "뉴스를 받지 못했어요. 인터넷 연결을 확인해 주세요."; }
+  NEWS.loading = false; if (view === "news") renderNews();
+}
+function newsStop(){ NEWS.tok++; NEWS.playing = false; stopAudio(); }
+const nPr = T => T.filter(t => t[1].length).map(t => `<span class="tk">${t[1].map((x, i) => x + mark(t[2][i])).join("")}</span>`).join(" ");
+function nHl(x, ws){ let h = esc(x); for (const [t] of (ws || []).slice().sort((a, b) => b[0].length - a[0].length)) { const e = esc(t); if (e && h.includes(e) && !h.includes(`<b>${e}`)) h = h.split(e).join(`<b>${e}</b>`); } return h; }
+function nPlay(e, part, sp){ return part === "th" ? (e.a ? playB64(e.a, "audio/ogg", sp) : say(e.x, "th-TH", 0.85 * sp)) : (e.ka ? playB64(e.ka, "audio/ogg", Math.min(sp, 1.5)) : say(e.k, "ko-KR", sp)); }
+async function newsAll(){
+  const N = NEWS.cur; if (!N) return; const my = ++NEWS.tok; NEWS.playing = true; renderNewsBar();
+  const sp = S.newsSp || 1, live = () => NEWS.tok === my && view === "news";
+  for (let k = 0; k < N.items.length; k++) {
+    exFocus(k, "th"); await nPlay(N.items[k], "th", sp); if (!live()) return; await wait(500 / sp);
+    exFocus(k, "ko"); await nPlay(N.items[k], "ko", sp); if (!live()) return; await wait(700 / sp);
+  }
+  NEWS.playing = false; exFocus(-2); renderNewsBar(); if (N.d === dkey()) cDone("nw");
+}
+function renderNewsBar(){ const b = app.querySelector("#nall"); if (b) b.textContent = NEWS.playing ? "■ 멈춤" : `▶ ${NEWS.cur ? NEWS.cur.items.length : 5}문장 이어 듣기`; }
+function renderNews(){
+  vtop();
+  const N = NEWS.cur, top = `<div class="ptop"><button class="back" id="home">‹ 🏠 홈</button><span>📰 오늘의 태국 뉴스</span><span class="pnum">${N ? kLabel(N.d) : ""}</span></div>`;
+  if (!N) { app.innerHTML = top + `<div class="qcard"><div class="hint">${NEWS.loading ? "오늘 뉴스를 받는 중…" : esc(NEWS.err)}</div></div>`; app.querySelector("#home").onclick = leave; return; }
+  const sp = S.newsSp || 1, latest = NEWS.idx && NEWS.idx.days[0] ? NEWS.idx.days[0].d : N.d;
+  app.innerHTML = top + `
+    ${NEWS.loading ? `<p class="hint">새 뉴스를 확인하는 중…</p>` : NEWS.err ? `<p class="hint">${esc(NEWS.err)}</p>` : N.d !== dkey() && N.d === latest ? `<p class="hint">오늘 뉴스는 아직 준비 중이에요. 가장 최근(${kLabel(N.d)}) 뉴스예요.</p>` : ""}
+    ${N.t ? `<div class="qk" style="text-align:left;margin-top:4px">${esc(N.t)}</div>` : ""}
+    <div class="nwbar"><button class="hb" id="nall"></button>${[[1, "보통"], [0.75, "천천히"]].map(([v, l]) => `<button class="chip" data-ns="${v}" aria-pressed="${sp === v}">${l}</button>`).join("")}</div>
+    <div class="nws">${N.items.map((e, k) => `<div class="exi nwi" data-n="${k}"><div class="exn">${k + 1}</div><div class="exc"><div class="ex th">${nHl(e.x, e.w)}</div><div class="ep">${nPr(e.T)}</div><div class="ek">${esc(e.k)}</div>${e.w && e.w.length ? `<div class="nww">${e.w.map(([t, m]) => `<span><b class="th">${esc(t)}</b> ${esc(m)}</span>`).join("")}</div>` : ""}</div><div class="exbt"><button data-na="${k}" aria-label="${k + 1}번 태국어 듣기">🔊<small>태</small></button><button data-nb="${k}" aria-label="${k + 1}번 한국어 듣기">🔊<small>한</small></button></div></div>`).join("")}</div>
+    <button class="btn" id="ndone" style="margin-top:12px">✅ 다 읽었어요</button>
+    ${N.src && N.src.length ? `<p class="note">출처: ${N.src.map(x => `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join(" · ")}<br>기사를 그대로 옮기지 않고 쉬운 문장으로 새로 썼어요.</p>` : ""}
+    ${NEWS.idx && NEWS.idx.days.length > 1 ? `<div class="opts"><div class="optrow"><span class="lb">지난 뉴스</span>${NEWS.idx.days.slice(0, 7).map(x => `<button class="chip" data-nd="${x.d}" aria-pressed="${x.d === N.d}">${kLabel(x.d)}</button>`).join("")}</div></div>` : ""}`;
+  renderNewsBar();
+  app.querySelector("#home").onclick = leave;
+  app.querySelector("#nall").onclick = () => { if (NEWS.playing) { newsStop(); exFocus(-2); renderNewsBar(); } else newsAll(); };
+  app.querySelectorAll("[data-na]").forEach(b => b.onclick = () => { newsStop(); renderNewsBar(); const k = +b.dataset.na; exFocus(k, "th"); nPlay(N.items[k], "th", sp); });
+  app.querySelectorAll("[data-nb]").forEach(b => b.onclick = () => { newsStop(); renderNewsBar(); const k = +b.dataset.nb; exFocus(k, "ko"); nPlay(N.items[k], "ko", sp); });
+  app.querySelectorAll("[data-ns]").forEach(b => b.onclick = () => { S.newsSp = +b.dataset.ns; save(); app.querySelectorAll("[data-ns]").forEach(y => y.setAttribute("aria-pressed", y === b)); });
+  app.querySelectorAll("[data-nd]").forEach(b => b.onclick = () => { NEWS.cur = null; startNews(b.dataset.nd); });
+  app.querySelector("#ndone").onclick = () => { newsStop(); endDlg("📰 오늘 뉴스 끝! 잘했어요.", null, N.d === dkey() ? "nw" : null); };
+}
+
 /* ---------- 홈 화면 상자 ---------- */
 function learnBox(){
   const due = srsDue().length, nw = Math.min(newLeft(), srsNew().length), st = S.tone || {};
   let ok = 0, n = 0; for (const t in st) { ok += st[t][0]; n += st[t][1]; }
+  let rk = 0, rn = 0; for (const t in (S.rd || {})) { rk += S.rd[t][0]; rn += S.rd[t][1]; }
+  const nst = LIST.filter(w => S.stars[wid(w)]).length;
   const today = S.act[dkey()] || 0, sk = streak();
   return `<div class="learn"><div class="lt">🚀 빨리 느는 연습 <small>보기만 하지 말고 꺼내고 말하기</small></div>
     <div class="lbtns">
       <button id="lq" class="${due + nw ? "due" : ""}">🧠 복습 퀴즈<small>${due + nw ? `복습 ${due} · 새로 ${nw}` : "오늘 끝! 자유 연습"}</small></button>
       <button id="ls">🗣 말하기<small>뜻 듣고 태국어로</small></button>
       <button id="lt">🎵 성조 귀<small>${n ? `정답률 ${Math.round(ok / n * 100)}%` : "듣고 성조 맞히기"}</small></button>
+      <button id="le">👂 예문 귀<small>소리만 듣고 뜻</small></button>
+      <button id="lr">🔤 글자 성조<small>${rn ? `정답률 ${Math.round(rk / rn * 100)}%` : "글자 보고 성조"}</small></button>
+      <button id="lst">⭐ 헷갈림<small>별표 단어 ${nst}개</small></button>
     </div>
     <div class="lm">🔥 연속 ${sk}일째 · 오늘 연습 ${today}문제 · 퀴즈에 들어온 단어 ${Object.keys(S.srs).length.toLocaleString()}개</div></div>`;
 }
 function bindLearn(){
-  app.querySelector("#lq").onclick = () => startQuiz(!(srsDue().length + Math.min(newLeft(), srsNew().length)));
-  app.querySelector("#ls").onclick = startSpeak;
+  app.querySelector("#lq").onclick = () => { COURSE = false; startQuiz(!(srsDue().length + Math.min(newLeft(), srsNew().length))); };
+  app.querySelector("#ls").onclick = () => { COURSE = false; startSpeak(); };
   app.querySelector("#lt").onclick = startTone;
+  app.querySelector("#le").onclick = () => { COURSE = false; startExq(); };
+  app.querySelector("#lr").onclick = () => { COURSE = false; startRd(); };
+  app.querySelector("#lst").onclick = () => { const st = LIST.filter(w => S.stars[wid(w)]); if (st.length) { COURSE = false; startPlay(st, "⭐ 헷갈린 단어", null); } };
 }
 
 /* ---------- 아는 단어 빠르게 고르기 ---------- */
@@ -1308,8 +1560,9 @@ document.addEventListener("visibilitychange", () => {
 function pushView(){ try { if (!(history.state && history.state.tf)) history.pushState({tf: 1}, ""); } catch(e) {} }
 function goHome(){
   if (view === "play") stop(); if (view === "sort") { clearTimeout(SO && SO.tm); stopAudio(); }
-  if (view === "quiz" || view === "tone") { stopAudio(); stopHear(); if (QZ) QZ.tok++; if (TT) TT.tok++; } try { REC && REC.stop(); } catch(e) {}
-  document.querySelector(".dim")?.remove(); refreshList(); view = "home"; render(); window.scrollTo(0, 0);
+  if (view === "quiz" || view === "tone" || view === "exq" || view === "rd" || view === "news") { stopAudio(); stopHear(); if (QZ) QZ.tok++; if (TT) TT.tok++; if (EQ) EQ.tok++; if (RD) RD.tok++; NEWS.tok++; NEWS.playing = false; } try { REC && REC.stop(); } catch(e) {}
+  document.querySelector(".dim")?.remove(); refreshList(); view = "home";
+  if (CGO) { CGO = false; render(); setTimeout(courseGo, 30); } else { COURSE = false; render(); } window.scrollTo(0, 0);
 }
 function leave(){ try { if (history.state && history.state.tf) { history.back(); return; } } catch(e) {} goHome(); }
 window.addEventListener("popstate", () => { if (view !== "home") goHome(); });
