@@ -45,8 +45,11 @@ public class PlaybackService extends Service {
     static volatile PlaybackService current;
 
     static class Item {
-        final String f, ko, th, ex, exk, exkt;
-        Item(String f, String ko, String th, String ex, String exk, String exkt) { this.f = f; this.ko = ko; this.th = th; this.ex = ex; this.exk = exk; this.exkt = exkt; }
+        final String f, ko, th;
+        final String[] ex, exk, exkt; // 예문 여러 개 (화면에서 줄바꿈으로 이어 보냄)
+        static String[] sp(String s) { return s == null || s.isEmpty() ? new String[0] : s.split("\n", -1); }
+        static String at(String[] a, int i) { return i < a.length ? a[i] : ""; }
+        Item(String f, String ko, String th, String ex, String exk, String exkt) { this.f = f; this.ko = ko; this.th = th; this.ex = sp(ex); this.exk = sp(exk); this.exkt = sp(exkt); }
     }
 
     static class Config {
@@ -334,30 +337,32 @@ public class PlaybackService extends Service {
     /** 예문: 태국어 → (한국어) → 다음 단어 */
     void playEx(final int g) { playEx(g, 0); }
 
+    /** rep = 예문 번호 × 반복 횟수를 한 줄로 센 단계 (예문1 반복…, 예문2 반복…, 예문3 반복…) */
     void playEx(final int g, final int rep) {
         if (g != gen || cfg == null) return;
         Item it = cfg.items.get(idx);
-        if (rep >= Math.max(1, cfg.exRep)) { nextItem(g); return; }
-        if (cfg.exPlay > 0 && it.ex != null && !it.ex.isEmpty()) {
-            JSObject d = new JSObject(); d.put("i", idx); d.put("part", "th");
-            PlayerPlugin.emit("ex", d);
-            playFile(g, "public/" + it.ex, cfg.speed, cfg.shadow ? -1 : 250, () -> {
-                if (cfg.exPlay == 2 && it.exk != null && !it.exk.isEmpty()) {
-                    JSObject d2 = new JSObject(); d2.put("i", idx); d2.put("part", "ko");
-                    PlayerPlugin.emit("ex", d2);
-                    float ks = Math.min(cfg.speed, 1.5f);
-                    playFile(g, "public/" + it.exk, ks, 300, () -> playEx(g, rep + 1));
-                } else if (cfg.exPlay == 2 && ttsReady && koOk && it.exkt != null && !it.exkt.isEmpty()) {
-                    // 한국어 예문 녹음이 없으면 기기 음성으로 읽어요
-                    JSObject d2 = new JSObject(); d2.put("i", idx); d2.put("part", "ko");
-                    PlayerPlugin.emit("ex", d2);
-                    h.postDelayed(() -> {
-                        if (g != gen || cfg == null) return;
-                        sayKo(it.exkt, Math.min(cfg.speed, 1.5f), "x" + g + "_" + rep);
-                    }, (long) (250 / cfg.speed));
-                } else h.postDelayed(() -> playEx(g, rep + 1), (long) (100 / cfg.speed));
-            });
-        } else nextItem(g);
+        final int per = Math.max(1, cfg.exRep), n = rep / per;
+        if (cfg.exPlay <= 0 || n >= it.ex.length) { nextItem(g); return; }
+        final String ex = Item.at(it.ex, n), exk = Item.at(it.exk, n), exkt = Item.at(it.exkt, n);
+        if (ex.isEmpty()) { playEx(g, (n + 1) * per); return; }
+        JSObject d = new JSObject(); d.put("i", idx); d.put("part", "th"); d.put("n", n);
+        PlayerPlugin.emit("ex", d);
+        playFile(g, "public/" + ex, cfg.speed, cfg.shadow ? -1 : 250, () -> {
+            if (cfg.exPlay == 2 && !exk.isEmpty()) {
+                JSObject d2 = new JSObject(); d2.put("i", idx); d2.put("part", "ko"); d2.put("n", n);
+                PlayerPlugin.emit("ex", d2);
+                float ks = Math.min(cfg.speed, 1.5f);
+                playFile(g, "public/" + exk, ks, 300, () -> playEx(g, rep + 1));
+            } else if (cfg.exPlay == 2 && ttsReady && koOk && !exkt.isEmpty()) {
+                // 한국어 예문 녹음이 없으면 기기 음성으로 읽어요
+                JSObject d2 = new JSObject(); d2.put("i", idx); d2.put("part", "ko"); d2.put("n", n);
+                PlayerPlugin.emit("ex", d2);
+                h.postDelayed(() -> {
+                    if (g != gen || cfg == null) return;
+                    sayKo(exkt, Math.min(cfg.speed, 1.5f), "x" + g + "_" + rep);
+                }, (long) (250 / cfg.speed));
+            } else h.postDelayed(() -> playEx(g, rep + 1), (long) (100 / cfg.speed));
+        });
     }
 
     void nextItem(final int g) {
