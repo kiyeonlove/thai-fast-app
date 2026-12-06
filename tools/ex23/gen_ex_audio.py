@@ -7,6 +7,8 @@ todo = []
 for ln in open(src, encoding="utf-8"):
     k, t = ln.rstrip("\n").split("\t", 1)
     if not os.path.exists(f"{out}/{k}.ogg"): todo.append((k, t))
+SH, NSH = int(os.environ.get("SHARD", "0")), int(os.environ.get("NSHARD", "1"))
+todo = todo[SH::NSH]
 print("todo", len(todo), flush=True)
 q = queue.Queue(); [q.put(x) for x in todo]
 fail = []; done = [0]; lock = threading.Lock()
@@ -18,7 +20,7 @@ def work():
         mp3 = f"/tmp/{k}.mp3"
         for n in range(6):
             try:
-                gTTS(t, lang="th", slow=False).save(mp3); break
+                gTTS(t, lang="th", slow=False, timeout=20).save(mp3); break
             except Exception as e:
                 time.sleep(5 * (n + 1))
         else:
