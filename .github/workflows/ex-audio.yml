@@ -2,6 +2,10 @@ name: 새 예문 소리 만들기
 
 on:
   workflow_dispatch:
+    inputs:
+      src:
+        description: "문장 목록 파일"
+        default: "tools/ex23/sent3.tsv"
 
 permissions:
   contents: write
@@ -26,6 +30,7 @@ jobs:
           MAX_MIN: "60"
           SHARD: ${{ matrix.shard }}
           NSHARD: "8"
+          SRC: ${{ inputs.src }}
         run: python tools/ex23/gen_ex_audio.py
       - name: 저장하기
         run: |

@@ -2,7 +2,7 @@
 이미 있는 파일은 건너뛰어서, 중간에 끊겨도 다시 돌리면 이어서 만들어요. (빌드 서버에서 실행)"""
 import os, sys, time, subprocess, threading, queue
 from gtts import gTTS
-src = "tools/ex23/sent.tsv"; out = "www/audio/ex"
+src = os.environ.get("SRC", "tools/ex23/sent.tsv"); out = "www/audio/ex"
 todo = []
 for ln in open(src, encoding="utf-8"):
     k, t = ln.rstrip("\n").split("\t", 1)
